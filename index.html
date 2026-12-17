@@ -5,6 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Why Do Traffic Jams Happen Out of Nowhere?</title>
   <style>
+
+  .faq-section {
+      margin-top: 2rem;
+      text-align: left;
+      }
+    .faq-section h2 {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+    details {
+      background: #ffffff;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      padding: 0.9rem 1.2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    summary {
+      font-weight: 600;
+      color: #1e293b;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: #2563eb;
+      font-weight: bold;
+    }
+    details[open] summary::after {
+      content: "−";
+    }
+    details p {
+      margin: 0.75rem 0 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #475569;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #f4f7fb;
@@ -254,52 +300,6 @@
   </script>
 </body>
 </html>
-
-<!-- FAQ SECTION CODING -->
-.faq-section {
-      margin-top: 2rem;
-      text-align: left;
-    }
-    .faq-section h2 {
-      text-align: center;
-      font-size: 1.3rem;
-      margin-bottom: 1rem;
-    }
-    details {
-      background: #ffffff;
-      border-radius: 10px;
-      margin-bottom: 0.75rem;
-      padding: 0.9rem 1.2rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      border: 1px solid #e2e8f0;
-      cursor: pointer;
-    }
-    summary {
-      font-weight: 600;
-      color: #1e293b;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    summary::after {
-      content: "+";
-      font-size: 1.2rem;
-      color: #2563eb;
-      font-weight: bold;
-    }
-    details[open] summary::after {
-      content: "−";
-    }
-    details p {
-      margin: 0.75rem 0 0;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: #475569;
-    }
 
 <!-- FAQ SECTION CODING -->
     <div class="faq-section">
