@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Do Traffic Jams Happen Out of Nowhere?</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f7fb;
+      color: #1e293b;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 0.5rem;
+    }
+    p {
+      color: #475569;
+      line-height: 1.5;
+    }
+    canvas {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      margin: 1.5rem 0;
+      max-width: 100%;
+    }
+    .controls {
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      text-align: left;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .buttons {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    button {
+      padding: 0.65rem 1.2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    #brakeBtn {
+      background: #ef4444;
+      color: white;
+    }
+    #resetBtn {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 160px;
+    }
+    .hint {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Why Do Traffic Jams Happen Out of Nowhere?</h1>
+  <p>
+    When there are no accidents nor construction -- just cars driving in a circle. 
+    Try hitting <strong>Tap Brakes</strong> below and watch a slowdown ripple back into a full-blown traffic wave.
+  </p>
+
+  <canvas id="roadCanvas" width="460" height="460"></canvas>
+
+  <div class="controls">
+    <div class="buttons">
+      <button id="brakeBtn">🚨 Tap Brakes on Car #1</button>
+      <button id="resetBtn">🔄 Reset</button>
+    </div>
+
+    <div class="row">
+      <label for="carCount"><strong>Number of Cars:</strong> <span id="carCountVal">22</span></label>
+      <input type="range" id="carCount" min="8" max="35" value="22" />
+    </div>
+
+    <div class="row">
+      <label for="overreaction"><strong>Driver Overreaction:</strong> <span id="overreactionVal">1.5</span></label>
+      <input type="range" id="overreaction" min="0.5" max="3.0" step="0.1" value="1.5" />
+    </div>
+  </div>
+
+  <p class="hint">
+    <strong>Try this:</strong> Crank up <em>Number of Cars</em> to 30 and tap the brakes. 
+    Then notice how the red jam wave moves <em>backward</em> around the circle even though the cars drive <em>forward</em>!
+  </p>
+
+  <script>
+    const canvas = document.getElementById("roadCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 175;
+    const trackLength = 2 * Math.PI * radius;
+
+    const brakeBtn = document.getElementById("brakeBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const carCountInput = document.getElementById("carCount");
+    const carCountVal = document.getElementById("carCountVal");
+    const overreactionInput = document.getElementById("overreaction");
+    const overreactionVal = document.getElementById("overreactionVal");
+
+    let cars = [];
+    const maxSpeed = 2.6;
+    const safeGap = 48; // pixels of comfortable space
+    let brakeTimer = 0;
+
+    function createCars(count) {
+      cars = [];
+      for (let i = 0; i < count; i++) {
+        cars.push({
+          pos: (i / count) * trackLength,
+          speed: maxSpeed
+        });
+      }
+      brakeTimer = 0;
+    }
+
+    function update() {
+      const overreaction = parseFloat(overreactionInput.value);
+      const count = cars.length;
+
+      for (let i = 0; i < count; i++) {
+        const car = cars[i];
+        const nextCar = cars[(i + 1) % count];
+
+        // Distance to the car directly in front
+        let gap = nextCar.pos - car.pos;
+        if (gap < 0) gap += trackLength;
+
+        if (i === 0 && brakeTimer > 0) {
+          // Car #1 taps its brakes
+          car.speed = Math.max(0, car.speed - 0.18);
+        } else if (gap < safeGap) {
+          // Too close! Brake (and slightly overreact)
+          const brakePower = 0.08 * overreaction * (1 - gap / safeGap);
+          car.speed = Math.max(0, car.speed - brakePower);
+        } else if (car.speed < maxSpeed) {
+          // Clear road ahead! Accelerate smoothly
+          car.speed = Math.min(maxSpeed, car.speed + 0.03);
+        }
+
+        // Prevent cars from overlapping
+        if (gap < 20) {
+          car.speed = Math.min(car.speed, nextCar.speed * 0.5);
+        }
+      }
+
+      if (brakeTimer > 0) brakeTimer--;
+
+      // Move all cars forward
+      for (let car of cars) {
+        car.pos = (car.pos + car.speed) % trackLength;
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw circular road
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 34;
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+
+      // Draw dashed center line
+      ctx.beginPath();
+      ctx.setLineDash([12, 12]);
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw each car
+      cars.forEach((car, i) => {
+        const angle = (car.pos / trackLength) * Math.PI * 2;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + Math.PI / 2);
+
+        // Color changes from green (fast) to yellow (slow) to red (stopped)
+        if (car.speed < 0.8) {
+          ctx.fillStyle = "#ef4444"; // Red
+        } else if (car.speed < 1.8) {
+          ctx.fillStyle = "#f59e0b"; // Amber
+        } else {
+          ctx.fillStyle = i === 0 ? "#2563eb" : "#10b981"; // Blue for Car #1, Green for others
+        }
+
+        ctx.fillRect(-10, -6, 20, 12);
+        ctx.restore();
+      });
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    brakeBtn.addEventListener("click", () => {
+      brakeTimer = 28; // Hold brakes briefly
+    });
+
+    resetBtn.addEventListener("click", () => {
+      createCars(parseInt(carCountInput.value, 10));
+    });
+
+    carCountInput.addEventListener("input", () => {
+      carCountVal.textContent = carCountInput.value;
+      createCars(parseInt(carCountInput.value, 10));
+    });
+
+    overreactionInput.addEventListener("input", () => {
+      overreactionVal.textContent = overreactionInput.value;
+    });
+
+    createCars(parseInt(carCountInput.value, 10));
+    loop();
+  </script>
+</body>
+</html>
