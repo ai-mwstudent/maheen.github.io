@@ -254,3 +254,82 @@
   </script>
 </body>
 </html>
+
+<!-- FAQ SECTION CODING -->
+.faq-section {
+      margin-top: 2rem;
+      text-align: left;
+    }
+    .faq-section h2 {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+    details {
+      background: #ffffff;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      padding: 0.9rem 1.2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    summary {
+      font-weight: 600;
+      color: #1e293b;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: #2563eb;
+      font-weight: bold;
+    }
+    details[open] summary::after {
+      content: "−";
+    }
+    details p {
+      margin: 0.75rem 0 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #475569;
+    }
+
+<!-- FAQ SECTION CODING -->
+    <div class="faq-section">
+    <h2>Frequently Asked Questions</h2>
+
+    <details>
+      <summary>Why does the traffic jam move backward?</summary>
+      <p>
+        Even though every car is driving forward, each driver brakes slightly after the car in front of them. Because the slowdown happens farther and farther back down the line, the red "jam" wave actually ripples backward around the circle!
+      </p>
+    </details>
+
+    <details>
+      <summary>How can a single brake tap cause a huge jam?</summary>
+      <p>
+        It's all about overreaction and delay. When one car slows down, the driver behind taps their brakes a little harder to be safe, the next driver brakes even harder, and soon someone has to come to a complete stop—even though the first car is long gone.
+      </p>
+    </details>
+
+    <details>
+      <summary>Can this happen with fewer cars on the road?</summary>
+      <p>
+        Usually not! Try dragging the <strong>Number of Cars</strong> slider down to 10 and tapping the brakes. When cars have plenty of space between them, a slowdown dies out before it reaches the next car.
+      </p>
+    </details>
+
+    <details>
+      <summary>How do real-life highways fix this?</summary>
+      <p>
+        By keeping steady speeds and leaving bigger gaps! In real life, a single driver maintaining a consistent, calm speed (leaving room in front instead of tailgating and braking) can act like a shock absorber and actually break up a phantom jam.
+      </p>
+    </details>
+  </div>
